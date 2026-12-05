@@ -3,10 +3,14 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "scripts": {
-    "dev": "vite",
+"scripts": {
+    "dev": "concurrently -n API,WEB -c cyan,green \"node server/index.js\" \"vite\"",
+    "start": "npm run dev",
+    "dev:api": "node server/index.js",
+    "dev:web": "vite",
+    "generate": "node scripts/generate-vehicles.js",
     "build": "vite build",
-    "lint": "oxlint",
+    "lint": "eslint .",
     "preview": "vite preview"
   },
   "dependencies": {
