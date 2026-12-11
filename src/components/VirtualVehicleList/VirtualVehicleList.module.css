@@ -1,0 +1,89 @@
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.metaBar {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.telemetry {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.domBadge {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--brand-soft);
+  color: var(--brand-primary);
+  font-weight: 600;
+}
+
+.tableFrame {
+  overflow-x: auto;
+}
+
+.tableInner {
+  min-width: 760px;
+}
+
+.headerRow {
+  display: grid;
+  grid-template-columns: 92px 104px minmax(140px, 1.3fr) minmax(130px, 1.1fr) 118px 90px 104px;
+  align-items: center;
+  height: 42px;
+  padding: 0 16px;
+  padding-right: 26px;
+  background: var(--bg-subtle);
+  border-bottom: 1px solid var(--border-color);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  box-sizing: border-box;
+}
+
+.scrollViewport {
+  height: 540px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  position: relative;
+  scrollbar-gutter: stable;
+  /* Prevent Chromium scroll anchoring from shifting position as virtual rows swap */
+  overflow-anchor: none;
+}
+
+.spacer {
+  position: relative;
+  width: 100%;
+}
+
+.window {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  will-change: transform;
+}
+
+.emptyState {
+  padding: 40px 16px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--text-secondary);
+}

@@ -1,0 +1,71 @@
+.row {
+  display: grid;
+  grid-template-columns: 92px 104px minmax(140px, 1.3fr) minmax(130px, 1.1fr) 118px 90px 104px;
+  align-items: center;
+  height: 56px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--border-color);
+  background-color: var(--bg-card);
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: background-color 0.12s ease;
+}
+
+.row:hover {
+  background-color: var(--bg-subtle);
+}
+
+.selected {
+  background-color: var(--brand-soft);
+}
+
+.selected:hover {
+  background-color: var(--brand-soft);
+}
+
+.cell {
+  font-size: 13px;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding-right: 10px;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.muted {
+  color: var(--text-secondary);
+}
+
+.badge {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.moving {
+  background: var(--status-moving-bg);
+  color: #047857;
+}
+
+.idle {
+  background: var(--status-idle-bg);
+  color: #b45309;
+}
+
+.offline {
+  background: var(--status-offline-bg);
+  color: #475569;
+}
+
+.maintenance {
+  background: var(--status-maintenance-bg);
+  color: #b91c1c;
+}

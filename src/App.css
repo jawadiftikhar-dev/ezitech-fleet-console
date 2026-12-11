@@ -1,0 +1,254 @@
+.fc-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.fc-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.fc-container {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.fc-header-inner {
+  height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.fc-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.fc-logo {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #4f46e5, #0ea5e9);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 16px;
+  display: grid;
+  place-items: center;
+}
+
+.fc-brand-title {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.fc-brand-sub {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.fc-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.fc-api-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--status-moving-bg);
+  color: #065f46;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.fc-api-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--status-moving);
+}
+
+.fc-refresh-btn {
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.fc-refresh-btn:hover {
+  border-color: var(--brand-primary);
+  background: var(--brand-soft);
+  color: var(--brand-primary);
+}
+
+.fc-main {
+  padding: 28px 0 48px;
+  flex: 1;
+}
+
+/* KPI Strip */
+.fc-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.fc-kpi-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 18px 20px;
+}
+
+.fc-kpi-label {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.fc-kpi-value {
+  margin-top: 6px;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* Workspace Split: Table + Selected Vehicle Detail */
+.fc-workspace {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 20px;
+  align-items: start;
+}
+
+.fc-mono {
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.fc-badge {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.fc-badge--moving {
+  background: var(--status-moving-bg);
+  color: #047857;
+}
+
+.fc-badge--idle {
+  background: var(--status-idle-bg);
+  color: #b45309;
+}
+
+.fc-badge--offline {
+  background: var(--status-offline-bg);
+  color: #475569;
+}
+
+.fc-badge--maintenance {
+  background: var(--status-maintenance-bg);
+  color: #b91c1c;
+}
+
+/* Detail Card */
+.fc-detail-card {
+  position: sticky;
+  top: 92px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.fc-detail-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border-color);
+  margin-bottom: 14px;
+}
+
+.fc-detail-title {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.fc-detail-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.fc-detail-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.fc-detail-key {
+  color: var(--text-muted);
+}
+
+.fc-detail-val {
+  font-weight: 600;
+  text-align: right;
+}
+
+.fc-endpoint-note {
+  margin-top: 16px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--bg-subtle);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.fc-error-box {
+  background: var(--status-maintenance-bg);
+  border: 1px solid var(--status-maintenance);
+  color: #991b1b;
+  padding: 16px;
+  border-radius: 10px;
+  margin-bottom: 20px;
+  font-size: 14px;
+}
+
+@media (max-width: 960px) {
+  .fc-workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .fc-detail-card {
+    position: static;
+  }
+}
