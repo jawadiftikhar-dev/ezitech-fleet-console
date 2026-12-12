@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import VehicleRow from '../VehicleRow/VehicleRow'
 import styles from './VirtualVehicleList.module.css'
+import useScrollMetrics from '../../hooks/useScrollMetrics'
 
 const ROW_HEIGHT = 56
 const OVERSCAN = 5
@@ -13,6 +14,7 @@ export default function VirtualVehicleList({
   selectedId,
   onSelectVehicle,
   metricsSlot,
+  const { metrics, recordScrollFrame } = useScrollMetrics()
 }) {
   const scrollRef = useRef(null)
   const rafRef = useRef(null)
@@ -62,15 +64,16 @@ export default function VirtualVehicleList({
     }
   }, [])
 
-  const handleScroll = (e) => {
-    const nextScrollTop = e.currentTarget.scrollTop
-    if (rafRef.current) return
+const handleScroll = (e) => {
+  recordScrollFrame()
+  const nextScrollTop = e.currentTarget.scrollTop
+  if (rafRef.current) return
 
-    rafRef.current = requestAnimationFrame(() => {
-      setScrollTop(nextScrollTop)
-      rafRef.current = null
-    })
-  }
+  rafRef.current = requestAnimationFrame(() => {
+    setScrollTop(nextScrollTop)
+    rafRef.current = null
+  })
+}
 
   const totalCount = vehicles.length
   const totalHeight = totalCount * ROW_HEIGHT
@@ -92,12 +95,15 @@ export default function VirtualVehicleList({
           <strong>{totalFleetCount}</strong> vehicles
         </span>
 
-        <div className={styles.telemetry}>
-          <span className={styles.domBadge}>
-            DOM Rows: {visibleVehicles.length} / {totalCount}
-          </span>
-          {metricsSlot}
-        </div>
+<div className={styles.telemetry}>
+  <span className={styles.domBadge}>
+    DOM Rows: {visibleVehicles.length} / {totalCount}
+  </span>
+  <span className={styles.domBadge}>
+    Scroll: {metrics.fps} fps ({metrics.frameMs} ms)
+  </span>
+  {metricsSlot}
+</div>
       </div>
 
       <div className={styles.tableFrame}>
