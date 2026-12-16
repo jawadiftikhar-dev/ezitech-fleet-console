@@ -1,18 +1,23 @@
-import { memo } from 'react'
+import { memo, useRef } from 'react'
 import styles from './VehicleRow.module.css'
 
 function VehicleRow({ vehicle, isSelected, onSelect }) {
+  const renderCount = useRef(0)
+  renderCount.current += 1
+
   return (
     <div
       role="row"
       tabIndex={0}
       data-virtual-row="true"
+      data-vehicle-id={vehicle.id}
+      data-renders={renderCount.current}
       aria-selected={isSelected}
-      onClick={() => onSelect(vehicle.id)}
+      onClick={(e) => onSelect(vehicle.id, e.currentTarget)}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault()
-          onSelect(vehicle.id)
+          onSelect(vehicle.id, e.currentTarget)
         }
       }}
       className={`${styles.row} ${isSelected ? styles.selected : ''}`}
@@ -45,6 +50,7 @@ function VehicleRow({ vehicle, isSelected, onSelect }) {
         {new Date(vehicle.lastUpdate).toLocaleTimeString([], {
           hour: '2-digit',
           minute: '2-digit',
+          second: '2-digit',
         })}
       </div>
     </div>
