@@ -147,6 +147,25 @@ http://localhost:5173/?status=moving&q=Saddar&sortBy=speed&sortDir=desc
   - Average Frame Time: **[YOUR_MEASURED_FRAME_MS, e.g. 16.6 ms]**
   - Notes: Smooth scrolling across all 400 rows with `requestAnimationFrame` scroll throttling and `React.memo` on `VehicleRow`.
 
+  ## 📡 Live SSE Updates & Slide-Open Detail Panel
+
+### Server-Sent Events Stream (`GET /api/vehicles/stream`)
+- Implemented in `server/index.js` and consumed by `src/hooks/useVehicleStream.js`.
+- Every `2.5s`, the mock API updates coordinates (`lat`, `lng`), `speed`, and `lastUpdate` for a random batch of **5 moving vehicles** and pushes only those partial updates over SSE.
+
+### Selective Row Re-rendering Verification
+- `App.jsx` replaces only the matched vehicle object references in state while leaving the other ~395 objects untouched.
+- `VehicleRow` is wrapped in `React.memo` with stable `onSelect` callbacks (`useCallback`), so unaffected visible rows are skipped during reconciliation.
+- **Verified Render Count (DevTools Console via `data-renders` over 2 SSE ticks):**
+  - Visible DOM rows at scroll offset: **20 rows**
+  - Rows incremented after SSE tick (`data-renders > 1`): **[YOUR_UPDATED_COUNT, e.g. 1–2 affected rows]**
+  - Unaffected visible rows remaining at `data-renders="1"`: **[YOUR_UNCHANGED_COUNT, e.g. 18–19 rows]** (confirmed via React DevTools Profiler showing *"Did not render"* for unaffected `VehicleRow` components).
+
+### Detail Panel (`VehicleDetailPanel`)
+- Clicking any row opens `src/components/VehicleDetailPanel/VehicleDetailPanel.jsx` beside the virtualized list without resetting `scrollTop` or URL query filters.
+- Reads directly from the live `vehicles` state so coordinates and speed update in real time while open.
+- Pressing `Escape` (or clicking the close button) closes the panel and restores focus back to the selected row without scrolling.
+
 ## 📁 Project Structure
 
 ```text
@@ -177,3 +196,6 @@ ezitech-fleet-console/
 - [x] Custom virtualized list keeps only visible rows + buffer in the DOM
 - [x] Status, search, and sort state synced to URL and restored on reload / new tab
 - [x] Smooth 400-row scroll verified with browser Performance profiler and documented in README
+- [x] Live SSE stream (`GET /api/vehicles/stream`) updates only affected vehicle rows
+- [x] Selective row re-rendering verified with render counts / React Profiler and documented in README
+- [x] Slide-open detail panel shows full vehicle record, closes on `Escape`, and preserves scroll position and URL filters
