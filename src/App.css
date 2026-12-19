@@ -138,9 +138,22 @@
 /* Workspace Split: Table + Selected Vehicle Detail */
 .fc-workspace {
   display: grid;
-  grid-template-columns: 1fr 340px;
+  grid-template-columns: 1fr;
   gap: 20px;
   align-items: start;
+}
+
+.fc-workspace--with-detail {
+  grid-template-columns: minmax(0, 1fr) 360px;
+}
+
+.fc-api-pill--warn {
+  background: var(--status-idle-bg);
+  color: #b45309;
+}
+
+.fc-api-dot--warn {
+  background: var(--status-idle);
 }
 
 .fc-mono {
@@ -250,5 +263,9 @@
 
   .fc-detail-card {
     position: static;
+  }
+
+  .fc-workspace--with-detail {
+    grid-template-columns: 1fr;
   }
 }
