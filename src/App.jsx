@@ -1,34 +1,22 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import './App.css'
 import FleetControls from './components/FleetControls/FleetControls'
+import VehicleDetailPanel from './components/VehicleDetailPanel/VehicleDetailPanel'
 import VirtualVehicleList from './components/VirtualVehicleList/VirtualVehicleList'
 import useUrlFilters from './hooks/useUrlFilters'
+import useVehicleStream from './hooks/useVehicleStream'
 import { filterAndSortVehicles } from './utils/vehicleFilters'
 
 export default function App() {
   const [vehicles, setVehicles] = useState([])
-  const [selectedVehicle, setSelectedVehicle] = useState(null)
+  const [selectedId, setSelectedId] = useState(null)
   const [loading, setLoading] = useState(true)
-  const [detailLoading, setDetailLoading] = useState(false)
+  const [streamEnabled, setStreamEnabled] = useState(true)
+  const [lastTickTime, setLastTickTime] = useState('')
   const [error, setError] = useState('')
 
+  const lastRowTriggerRef = useRef(null)
   const { filters, updateFilter, toggleSortDir, resetFilters } = useUrlFilters()
-
-  const fetchVehicleById = useCallback(async (id) => {
-    setDetailLoading(true)
-    try {
-      const response = await fetch(`/api/vehicles/${encodeURIComponent(id)}`)
-      if (!response.ok) {
-        throw new Error(`Failed to fetch vehicle ${id}`)
-      }
-      const data = await response.json()
-      setSelectedVehicle(data)
-    } catch (err) {
-      setError(err.message)
-    } finally {
-      setDetailLoading(false)
-    }
-  }, [])
 
   const fetchVehicles = useCallback(async () => {
     setLoading(true)
@@ -39,22 +27,61 @@ export default function App() {
         throw new Error('Could not reach local mock API at /api/vehicles')
       }
       const data = await response.json()
-      const list = data.vehicles || []
-      setVehicles(list)
-
-      if (list.length > 0) {
-        fetchVehicleById(list[0].id)
-      }
+      setVehicles(data.vehicles || [])
     } catch (err) {
       setError(err.message)
     } finally {
       setLoading(false)
     }
-  }, [fetchVehicleById])
+  }, [])
 
   useEffect(() => {
     fetchVehicles()
   }, [fetchVehicles])
+
+  // Selectively replace ONLY the affected vehicle objects so unaffected memoized rows do not re-render
+  const handlePositionUpdates = useCallback((updates) => {
+    const updatesById = new Map(updates.map((u) => [u.id, u]))
+    setVehicles((prev) =>
+      prev.map((vehicle) => {
+        const patch = updatesById.get(vehicle.id)
+        return patch ? { ...vehicle, ...patch } : vehicle
+      })
+    )
+    setLastTickTime(
+      new Date().toLocaleTimeString([], {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+      })
+    )
+  }, [])
+
+  const streamStatus = useVehicleStream(
+    handlePositionUpdates,
+    streamEnabled && !loading
+  )
+
+  const handleSelectVehicle = useCallback((id, triggerEl) => {
+    if (triggerEl) {
+      lastRowTriggerRef.current = triggerEl
+    }
+    setSelectedId(id)
+  }, [])
+
+  const handleCloseDetail = useCallback(() => {
+    setSelectedId(null)
+    // Restore focus to the row without jumping the scroll container
+    requestAnimationFrame(() => {
+      lastRowTriggerRef.current?.focus({ preventScroll: true })
+    })
+  }, [])
+
+  // Detail panel reads directly from the live vehicles array
+  const selectedVehicle = useMemo(() => {
+    if (!selectedId) return null
+    return vehicles.find((v) => v.id === selectedId) ?? null
+  }, [vehicles, selectedId])
 
   const counts = useMemo(() => {
     return vehicles.reduce(
@@ -76,22 +103,41 @@ export default function App() {
       <header className="fc-header">
         <div className="fc-container fc-header-inner">
           <div className="fc-brand">
-            <div className="fc-logo">EF</div>
+            <div className="fc-logo">FC</div>
             <div>
-              <div className="fc-brand-title">Ezitech Fleet Console</div>
+              <div className="fc-brand-title">Fleet Console</div>
               <div className="fc-brand-sub">
-                Rawalpindi Region • Virtualized Dispatcher List
+                Rawalpindi Region • Live SSE Dispatcher View
               </div>
             </div>
           </div>
 
           <div className="fc-header-actions">
-            <div className="fc-api-pill">
-              <span className="fc-api-dot" />
+            <div
+              className={`fc-api-pill ${
+                streamStatus !== 'live' ? 'fc-api-pill--warn' : ''
+              }`}
+            >
+              <span
+                className={`fc-api-dot ${
+                  streamStatus !== 'live' ? 'fc-api-dot--warn' : ''
+                }`}
+              />
               <span>
-                {loading ? 'Loading API...' : `${counts.total} Vehicles`}
+                {streamStatus === 'live'
+                  ? `Live SSE${lastTickTime ? ` • ${lastTickTime}` : ''}`
+                  : `Stream: ${streamStatus}`}
               </span>
             </div>
+
+            <button
+              type="button"
+              className="fc-refresh-btn"
+              onClick={() => setStreamEnabled((prev) => !prev)}
+            >
+              {streamEnabled ? 'Pause Live' : 'Resume Live'}
+            </button>
+
             <button
               type="button"
               className="fc-refresh-btn"
@@ -141,87 +187,23 @@ export default function App() {
             onReset={resetFilters}
           />
 
-          <section className="fc-workspace">
+          <section
+            className={`fc-workspace ${
+              selectedVehicle ? 'fc-workspace--with-detail' : ''
+            }`}
+          >
             <VirtualVehicleList
               vehicles={filteredVehicles}
               totalFleetCount={vehicles.length}
               loading={loading}
-              selectedId={selectedVehicle?.id}
-              onSelectVehicle={fetchVehicleById}
+              selectedId={selectedId}
+              onSelectVehicle={handleSelectVehicle}
             />
 
-            {/* Single Vehicle Detail Panel */}
-            <aside
-              className="fc-detail-card"
-              aria-label="Selected vehicle details"
-            >
-              {detailLoading ? (
-                <p>Loading vehicle details...</p>
-              ) : selectedVehicle ? (
-                <>
-                  <div className="fc-detail-header">
-                    <div>
-                      <div className="fc-mono">{selectedVehicle.id}</div>
-                      <h2 className="fc-detail-title">
-                        {selectedVehicle.plate}
-                      </h2>
-                    </div>
-                    <span
-                      className={`fc-badge fc-badge--${selectedVehicle.status}`}
-                    >
-                      {selectedVehicle.status}
-                    </span>
-                  </div>
-
-                  <div className="fc-detail-list">
-                    <div className="fc-detail-item">
-                      <span className="fc-detail-key">Driver</span>
-                      <span className="fc-detail-val">
-                        {selectedVehicle.driverName}
-                      </span>
-                    </div>
-                    <div className="fc-detail-item">
-                      <span className="fc-detail-key">Type</span>
-                      <span className="fc-detail-val">
-                        {selectedVehicle.vehicleType}
-                      </span>
-                    </div>
-                    <div className="fc-detail-item">
-                      <span className="fc-detail-key">Zone</span>
-                      <span className="fc-detail-val">
-                        {selectedVehicle.zone}, Rawalpindi
-                      </span>
-                    </div>
-                    <div className="fc-detail-item">
-                      <span className="fc-detail-key">Coordinates</span>
-                      <span className="fc-detail-val fc-mono">
-                        {selectedVehicle.lat}, {selectedVehicle.lng}
-                      </span>
-                    </div>
-                    <div className="fc-detail-item">
-                      <span className="fc-detail-key">Speed</span>
-                      <span className="fc-detail-val fc-mono">
-                        {selectedVehicle.speed} km/h
-                      </span>
-                    </div>
-                    <div className="fc-detail-item">
-                      <span className="fc-detail-key">Last Update</span>
-                      <span className="fc-detail-val fc-mono">
-                        {new Date(
-                          selectedVehicle.lastUpdate
-                        ).toLocaleTimeString()}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="fc-endpoint-note">
-                    Fetched from: GET /api/vehicles/{selectedVehicle.id}
-                  </div>
-                </>
-              ) : (
-                <p>Select a vehicle row to inspect its API details.</p>
-              )}
-            </aside>
+            <VehicleDetailPanel
+              vehicle={selectedVehicle}
+              onClose={handleCloseDetail}
+            />
           </section>
         </div>
       </main>
